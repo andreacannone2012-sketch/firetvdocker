@@ -387,6 +387,11 @@
   $('#wzConnect').addEventListener('click', wzSend);
   $('#wzRetry').addEventListener('click', wzSend);
 
+
+  // ---------- barra in basso ----------
+  $('#navHome').addEventListener('click', () => { buzz(); closeSheets(); });
+  $('#navHelp').addEventListener('click', () => { buzz(); openWizard(1); });
+
   // ---------- avvio ----------
   async function boot() {
     const c = await api('/api/config');

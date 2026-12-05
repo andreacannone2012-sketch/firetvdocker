@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Telecomando Fire TV</title>
-<meta name="theme-color" content="#0f1318">
+<meta name="theme-color" content="#e8e8ed">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fire TV">
 <link rel="manifest" href="/static/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
@@ -35,72 +35,93 @@
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
   <symbol id="i-bksp" viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="m18 9-6 6M12 9l6 6"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-  <symbol id="i-more" viewBox="0 0 24 24"><path style="stroke-width:3.2" d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path style="stroke-width:3.4" d="M12 5h.01M12 12h.01M12 19h.01"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
   <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.2-4.6A8 8 0 1 1 21 12z"/><path d="M12 11v4M12 8h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
 </svg>
 
 <main class="app" id="app">
   <header class="top">
+    <button class="pw g-sleep" id="sleepBtn" aria-label="Accensione e standby"><svg class="ic"><use id="sleepUse" href="#i-moon"/></svg></button>
     <button class="title bad" id="titleBtn" aria-label="Scegli la Fire TV">
-      <i class="dot"></i>
+      <svg class="ic tvi"><use href="#i-tv"/></svg>
       <span class="tt"><b id="tvTitle">...</b><small id="tvSub"></small></span>
-      <svg class="ic chev"><use href="#i-chev"/></svg>
     </button>
-    <button class="rbtn g-sleep" id="sleepBtn" aria-label="Standby"><svg class="ic"><use id="sleepUse" href="#i-moon"/></svg></button>
     <button class="rbtn" id="moreBtn" aria-label="Altre opzioni"><svg class="ic"><use href="#i-more"/></svg></button>
   </header>
 
   <section class="remote">
-    <div class="row-tools g-tools">
-      <button class="btn" data-key="MENU" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
-      <button class="btn" data-key="SETTINGS" aria-label="Impostazioni della TV"><svg class="ic"><use href="#i-gear"/></svg></button>
-    </div>
-
     <div class="dpad">
       <svg class="pad" viewBox="0 0 200 200" aria-label="Frecce direzionali">
-        <path class="sector" data-key="UP" data-repeat d="M29.29 29.29A100 100 0 0 1 170.71 29.29L126.87 73.13A38 38 0 0 0 73.13 73.13Z"/>
-        <path class="sector" data-key="RIGHT" data-repeat d="M170.71 29.29A100 100 0 0 1 170.71 170.71L126.87 126.87A38 38 0 0 0 126.87 73.13Z"/>
-        <path class="sector" data-key="DOWN" data-repeat d="M170.71 170.71A100 100 0 0 1 29.29 170.71L73.13 126.87A38 38 0 0 0 126.87 126.87Z"/>
-        <path class="sector" data-key="LEFT" data-repeat d="M29.29 170.71A100 100 0 0 1 29.29 29.29L73.13 73.13A38 38 0 0 0 73.13 126.87Z"/>
-        <circle class="sector center" data-key="OK" cx="100" cy="100" r="33"/>
-        <polyline class="chev-m" points="90,36 100,27 110,36"/>
-        <polyline class="chev-m" points="164,90 173,100 164,110"/>
-        <polyline class="chev-m" points="90,164 100,173 110,164"/>
-        <polyline class="chev-m" points="36,90 27,100 36,110"/>
+        <path class="sector" data-key="UP" data-repeat d="M100 100L29.29 29.29A100 100 0 0 1 170.71 29.29Z"/>
+        <path class="sector" data-key="RIGHT" data-repeat d="M100 100L170.71 29.29A100 100 0 0 1 170.71 170.71Z"/>
+        <path class="sector" data-key="DOWN" data-repeat d="M100 100L170.71 170.71A100 100 0 0 1 29.29 170.71Z"/>
+        <path class="sector" data-key="LEFT" data-repeat d="M100 100L29.29 170.71A100 100 0 0 1 29.29 29.29Z"/>
+        <polyline class="chev-m" points="92,34 100,26 108,34"/>
+        <polyline class="chev-m" points="166,92 174,100 166,108"/>
+        <polyline class="chev-m" points="92,166 100,174 108,166"/>
+        <polyline class="chev-m" points="34,92 26,100 34,108"/>
+        <circle class="sector center" data-key="OK" cx="100" cy="100" r="45"/>
         <text x="100" y="106" class="oktxt" text-anchor="middle">OK</text>
       </svg>
-      <button class="corner tl" id="kbdBtn" aria-label="Tastiera"><svg class="ic"><use href="#i-kbd"/></svg></button>
-      <button class="corner tr" id="padBtn" aria-label="Tastierino numerico"><svg class="ic"><use href="#i-pad"/></svg></button>
-      <button class="corner bl" data-key="BACK" aria-label="Indietro"><svg class="ic"><use href="#i-back"/></svg></button>
-      <button class="corner br" data-key="HOME" aria-label="Home"><svg class="ic"><use href="#i-home"/></svg></button>
     </div>
 
-    <div class="media g-media">
-      <button class="btn" data-key="REWIND" aria-label="Riavvolgi"><svg class="ic"><use href="#i-rew"/></svg></button>
-      <button class="btn big" data-key="PLAY_PAUSE" aria-label="Play e pausa"><svg class="ic"><use href="#i-play"/></svg></button>
-      <button class="btn" data-key="FORWARD" aria-label="Avanti veloce"><svg class="ic"><use href="#i-ff"/></svg></button>
+    <div class="row3">
+      <button class="btn" data-key="BACK" aria-label="Indietro"><svg class="ic"><use href="#i-back"/></svg></button>
+      <button class="btn" data-key="HOME" aria-label="Home"><svg class="ic"><use href="#i-home"/></svg></button>
+      <button class="btn g-tools" data-key="MENU" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
     </div>
 
-    <div class="vol g-volume">
-      <button class="btn" data-key="VOL_DOWN" data-repeat aria-label="Volume giù"><svg class="ic"><use href="#i-vdown"/></svg></button>
-      <button class="btn" data-key="MUTE" aria-label="Muto"><svg class="ic"><use href="#i-mute"/></svg></button>
-      <button class="btn" data-key="VOL_UP" data-repeat aria-label="Volume su"><svg class="ic"><use href="#i-vup"/></svg></button>
+    <div class="rowv">
+      <div class="pill g-volume">
+        <button data-key="VOL_UP" data-repeat aria-label="Volume su"><svg class="ic"><use href="#i-plus"/></svg></button>
+        <button data-key="VOL_DOWN" data-repeat aria-label="Volume giù"><svg class="ic"><use href="#i-minus"/></svg></button>
+      </div>
+      <button class="btn g-volume" data-key="MUTE" aria-label="Muto"><svg class="ic"><use href="#i-mute"/></svg></button>
+      <div class="pill g-tools">
+        <button data-key="PAGE_UP" data-repeat aria-label="Pagina su"><svg class="ic"><use href="#i-up"/></svg></button>
+        <button data-key="PAGE_DOWN" data-repeat aria-label="Pagina giù"><svg class="ic"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+
+    <div class="grid4">
+      <button class="sq g-tools" data-key="SETTINGS" aria-label="Impostazioni della TV"><svg class="ic"><use href="#i-gear"/></svg></button>
+      <button class="sq" id="kbdBtn" aria-label="Tastiera"><svg class="ic"><use href="#i-kbd"/></svg></button>
+      <button class="sq" id="padBtn" aria-label="Tastierino numerico">123</button>
+      <button class="sq" data-key="VOICE" aria-label="Comando vocale"><svg class="ic"><use href="#i-mic"/></svg></button>
+      <button class="sq g-media" data-key="REWIND" aria-label="Riavvolgi"><svg class="ic"><use href="#i-rew"/></svg></button>
+      <button class="sq g-media" data-key="PLAY_PAUSE" aria-label="Play e pausa"><svg class="ic"><use href="#i-play"/></svg></button>
+      <button class="sq g-media" data-key="FORWARD" aria-label="Avanti veloce"><svg class="ic"><use href="#i-ff"/></svg></button>
+      <button class="sq g-media" data-key="SEARCH" aria-label="Cerca"><svg class="ic"><use href="#i-search"/></svg></button>
     </div>
   </section>
 
-  <!-- Cassetto delle app -->
-  <aside class="tray" id="tray" aria-label="App">
-    <button class="handle" id="trayHandle"><svg class="ic"><use href="#i-grid"/></svg><span>App</span></button>
-    <div class="applist" id="appList"></div>
-  </aside>
+  <nav class="nav" aria-label="Sezioni">
+    <button class="on" id="navHome" aria-label="Telecomando"><svg class="ic"><use href="#i-home"/></svg></button>
+    <button class="g-apps" id="trayHandle" aria-label="App"><svg class="ic"><use href="#i-layers"/></svg></button>
+    <button id="navHelp" aria-label="Guida alla connessione"><svg class="ic"><use href="#i-info"/></svg></button>
+  </nav>
 </main>
 
 <div class="toast" id="toast" role="status"></div>
 <div class="backdrop" id="backdrop"></div>
+
+<!-- App -->
+<section class="sheet tall" id="tray" aria-label="App">
+  <div class="sheet-head"><strong>App</strong>
+    <button class="rbtn" data-close aria-label="Chiudi"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="applist" id="appList"></div>
+</section>
 
 <!-- Scelta TV -->
 <section class="sheet" id="sheetTv" aria-label="Scegli la TV">
@@ -130,13 +151,13 @@
     <button class="rbtn" data-close aria-label="Chiudi"><svg class="ic"><use href="#i-close"/></svg></button></div>
   <p class="sub">Parti del telecomando da mostrare</p>
   <div class="optlist">
-    <label class="orow"><span>Menu e impostazioni</span><input class="sw" type="checkbox" data-opt="tools"></label>
+    <label class="orow"><span>Menu, impostazioni, pagina su/giù</span><input class="sw" type="checkbox" data-opt="tools"></label>
     <label class="orow"><span>Tastiera</span><input class="sw" type="checkbox" data-opt="keyboard"></label>
-    <label class="orow"><span>Tastierino numerico</span><input class="sw" type="checkbox" data-opt="numpad"></label>
-    <label class="orow"><span>Riproduzione</span><input class="sw" type="checkbox" data-opt="media"></label>
-    <label class="orow"><span>Volume</span><input class="sw" type="checkbox" data-opt="volume"></label>
-    <label class="orow"><span>Standby</span><input class="sw" type="checkbox" data-opt="sleep"></label>
-    <label class="orow"><span>Cassetto delle app</span><input class="sw" type="checkbox" data-opt="apps"></label>
+    <label class="orow"><span>Tastierino 123</span><input class="sw" type="checkbox" data-opt="numpad"></label>
+    <label class="orow"><span>Riproduzione e ricerca</span><input class="sw" type="checkbox" data-opt="media"></label>
+    <label class="orow"><span>Volume e muto</span><input class="sw" type="checkbox" data-opt="volume"></label>
+    <label class="orow"><span>Tasto di accensione</span><input class="sw" type="checkbox" data-opt="sleep"></label>
+    <label class="orow"><span>Pulsante App</span><input class="sw" type="checkbox" data-opt="apps"></label>
   </div>
   <p class="sub">Comportamento</p>
   <div class="optlist">
