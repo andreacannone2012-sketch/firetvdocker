@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Telecomando Fire TV</title>
-<meta name="theme-color" content="#1a1a1a">
+<meta name="theme-color" content="#0f1318">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -29,70 +29,156 @@
   <symbol id="i-vdown" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></symbol>
   <symbol id="i-vup" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19" fill="currentColor"/><path d="m23 9-6 6M17 9l6 6"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2M12 20.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1.5 12h2M20.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
   <symbol id="i-bksp" viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="m18 9-6 6M12 9l6 6"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path style="stroke-width:3.2" d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></symbol>
 </svg>
 
-<main class="app">
+<main class="app" id="app">
   <header class="top">
-    <select id="tvSelect" aria-label="Fire TV da controllare"></select>
-    <div class="status" id="status" title="Stato connessione ADB">
-      <span class="dot" id="dot"></span><span id="stLabel">...</span>
-    </div>
-    <button class="rbtn" id="reconnect" aria-label="Riconnetti"><svg class="ic"><use href="#i-refresh"/></svg></button>
-    <button class="rbtn" id="helpBtn" aria-label="Guida alla connessione"><svg class="ic"><use href="#i-help"/></svg></button>
+    <button class="title bad" id="titleBtn" aria-label="Scegli la Fire TV">
+      <i class="dot"></i>
+      <span class="tt"><b id="tvTitle">...</b><small id="tvSub"></small></span>
+      <svg class="ic chev"><use href="#i-chev"/></svg>
+    </button>
+    <button class="rbtn g-sleep" id="sleepBtn" aria-label="Standby"><svg class="ic"><use id="sleepUse" href="#i-moon"/></svg></button>
+    <button class="rbtn" id="moreBtn" aria-label="Altre opzioni"><svg class="ic"><use href="#i-more"/></svg></button>
   </header>
 
   <section class="remote">
-    <div class="row-tools">
+    <div class="row-tools g-tools">
       <button class="btn" data-key="MENU" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
-      <button class="btn" data-key="SETTINGS" aria-label="Impostazioni"><svg class="ic"><use href="#i-gear"/></svg></button>
+      <button class="btn" data-key="SETTINGS" aria-label="Impostazioni della TV"><svg class="ic"><use href="#i-gear"/></svg></button>
     </div>
 
     <div class="dpad">
-      <svg class="pad" viewBox="0 0 200 200" aria-label="D-Pad">
+      <svg class="pad" viewBox="0 0 200 200" aria-label="Frecce direzionali">
         <path class="sector" data-key="UP" data-repeat d="M29.29 29.29A100 100 0 0 1 170.71 29.29L126.87 73.13A38 38 0 0 0 73.13 73.13Z"/>
         <path class="sector" data-key="RIGHT" data-repeat d="M170.71 29.29A100 100 0 0 1 170.71 170.71L126.87 126.87A38 38 0 0 0 126.87 73.13Z"/>
         <path class="sector" data-key="DOWN" data-repeat d="M170.71 170.71A100 100 0 0 1 29.29 170.71L73.13 126.87A38 38 0 0 0 126.87 126.87Z"/>
         <path class="sector" data-key="LEFT" data-repeat d="M29.29 170.71A100 100 0 0 1 29.29 29.29L73.13 73.13A38 38 0 0 0 73.13 126.87Z"/>
         <circle class="sector center" data-key="OK" cx="100" cy="100" r="33"/>
-        <polyline class="chev" points="90,36 100,27 110,36"/>
-        <polyline class="chev" points="164,90 173,100 164,110"/>
-        <polyline class="chev" points="90,164 100,173 110,164"/>
-        <polyline class="chev" points="36,90 27,100 36,110"/>
+        <polyline class="chev-m" points="90,36 100,27 110,36"/>
+        <polyline class="chev-m" points="164,90 173,100 164,110"/>
+        <polyline class="chev-m" points="90,164 100,173 110,164"/>
+        <polyline class="chev-m" points="36,90 27,100 36,110"/>
         <text x="100" y="106" class="oktxt" text-anchor="middle">OK</text>
       </svg>
       <button class="corner tl" id="kbdBtn" aria-label="Tastiera"><svg class="ic"><use href="#i-kbd"/></svg></button>
       <button class="corner tr" id="padBtn" aria-label="Tastierino numerico"><svg class="ic"><use href="#i-pad"/></svg></button>
       <button class="corner bl" data-key="BACK" aria-label="Indietro"><svg class="ic"><use href="#i-back"/></svg></button>
-      <button class="corner br home" data-key="HOME" aria-label="Home"><svg class="ic"><use href="#i-home"/></svg></button>
+      <button class="corner br" data-key="HOME" aria-label="Home"><svg class="ic"><use href="#i-home"/></svg></button>
     </div>
 
-    <div class="media">
+    <div class="media g-media">
       <button class="btn" data-key="REWIND" aria-label="Riavvolgi"><svg class="ic"><use href="#i-rew"/></svg></button>
       <button class="btn big" data-key="PLAY_PAUSE" aria-label="Play e pausa"><svg class="ic"><use href="#i-play"/></svg></button>
       <button class="btn" data-key="FORWARD" aria-label="Avanti veloce"><svg class="ic"><use href="#i-ff"/></svg></button>
     </div>
 
-    <div class="vol">
-      <button class="btn sm" data-key="SLEEP" aria-label="Standby"><svg class="ic"><use href="#i-moon"/></svg></button>
-      <button class="btn sm" data-key="VOL_DOWN" data-repeat aria-label="Volume giù"><svg class="ic"><use href="#i-vdown"/></svg></button>
-      <button class="btn sm" data-key="MUTE" aria-label="Muto"><svg class="ic"><use href="#i-mute"/></svg></button>
-      <button class="btn sm" data-key="VOL_UP" data-repeat aria-label="Volume su"><svg class="ic"><use href="#i-vup"/></svg></button>
-      <button class="btn sm" data-key="WAKEUP" aria-label="Riattiva"><svg class="ic"><use href="#i-sun"/></svg></button>
+    <div class="vol g-volume">
+      <button class="btn" data-key="VOL_DOWN" data-repeat aria-label="Volume giù"><svg class="ic"><use href="#i-vdown"/></svg></button>
+      <button class="btn" data-key="MUTE" aria-label="Muto"><svg class="ic"><use href="#i-mute"/></svg></button>
+      <button class="btn" data-key="VOL_UP" data-repeat aria-label="Volume su"><svg class="ic"><use href="#i-vup"/></svg></button>
     </div>
   </section>
 
-  <nav class="apps" id="apps" aria-label="App"></nav>
+  <!-- Cassetto delle app -->
+  <aside class="tray" id="tray" aria-label="App">
+    <button class="handle" id="trayHandle"><svg class="ic"><use href="#i-grid"/></svg><span>App</span></button>
+    <div class="applist" id="appList"></div>
+  </aside>
 </main>
 
 <div class="toast" id="toast" role="status"></div>
 <div class="backdrop" id="backdrop"></div>
+
+<!-- Scelta TV -->
+<section class="sheet" id="sheetTv" aria-label="Scegli la TV">
+  <div class="sheet-head"><strong>Fire TV</strong>
+    <button class="rbtn" data-close aria-label="Chiudi"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="tvlist" id="tvList"></div>
+  <button class="primary wide" id="tvReconnect">Riconnetti questa TV</button>
+</section>
+
+<!-- Menu -->
+<section class="sheet" id="sheetMenu" aria-label="Menu">
+  <div class="sheet-head"><strong>Altro</strong>
+    <button class="rbtn" data-close aria-label="Chiudi"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="menulist">
+    <button class="mrow" data-act="reconnect"><svg class="ic"><use href="#i-refresh"/></svg>Riconnetti la TV</button>
+    <button class="mrow" data-act="apps"><svg class="ic"><use href="#i-grid"/></svg>Gestisci le app</button>
+    <button class="mrow" data-act="options"><svg class="ic"><use href="#i-sliders"/></svg>Opzioni del telecomando</button>
+    <button class="mrow" data-act="sleep"><svg class="ic"><use href="#i-moon"/></svg>Metti in standby</button>
+    <button class="mrow" data-act="wake"><svg class="ic"><use href="#i-sun"/></svg>Riattiva la TV</button>
+    <button class="mrow" data-act="help"><svg class="ic"><use href="#i-help"/></svg>Guida alla connessione</button>
+  </div>
+</section>
+
+<!-- Opzioni -->
+<section class="sheet" id="sheetOpt" aria-label="Opzioni">
+  <div class="sheet-head"><strong>Opzioni · <span id="optTv"></span></strong>
+    <button class="rbtn" data-close aria-label="Chiudi"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <p class="sub">Parti del telecomando da mostrare</p>
+  <div class="optlist">
+    <label class="orow"><span>Menu e impostazioni</span><input class="sw" type="checkbox" data-opt="tools"></label>
+    <label class="orow"><span>Tastiera</span><input class="sw" type="checkbox" data-opt="keyboard"></label>
+    <label class="orow"><span>Tastierino numerico</span><input class="sw" type="checkbox" data-opt="numpad"></label>
+    <label class="orow"><span>Riproduzione</span><input class="sw" type="checkbox" data-opt="media"></label>
+    <label class="orow"><span>Volume</span><input class="sw" type="checkbox" data-opt="volume"></label>
+    <label class="orow"><span>Standby</span><input class="sw" type="checkbox" data-opt="sleep"></label>
+    <label class="orow"><span>Cassetto delle app</span><input class="sw" type="checkbox" data-opt="apps"></label>
+  </div>
+  <p class="sub">Comportamento</p>
+  <div class="optlist">
+    <label class="orow"><span>Modalità veloce<small id="fastNote"></small></span><input class="sw" type="checkbox" id="optFast"></label>
+    <label class="orow"><span>Vibrazione al tocco</span><input class="sw" type="checkbox" id="optHaptic"></label>
+  </div>
+</section>
+
+<!-- Gestione app -->
+<section class="sheet tall" id="sheetApps" aria-label="Gestisci le app">
+  <div class="sheet-head"><strong>App</strong>
+    <button class="rbtn" data-close aria-label="Chiudi"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="managelist" id="manageList"></div>
+  <button class="primary wide" id="addApp"><svg class="ic"><use href="#i-plus"/></svg>Aggiungi app</button>
+</section>
+
+<!-- Modifica app -->
+<section class="sheet tall" id="sheetEdit" aria-label="Modifica app">
+  <div class="sheet-head"><strong id="edTitle">App</strong>
+    <button class="rbtn" data-close aria-label="Chiudi"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="editgrid">
+    <div class="tile preview" id="edPreview"></div>
+    <div class="editbtns">
+      <button class="chip" id="edPick">Scegli immagine</button>
+      <button class="chip" id="edClear">Rimuovi</button>
+      <input type="file" id="edFile" accept="image/*" hidden>
+    </div>
+  </div>
+  <label class="lbl" for="edName">Nome</label>
+  <input id="edName" type="text" maxlength="24" autocomplete="off" placeholder="Prime Video">
+  <label class="lbl" for="edPkg">Pacchetto Android</label>
+  <input id="edPkg" type="text" list="pkgs" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="com.amazon.firebat">
+  <datalist id="pkgs"></datalist>
+  <div class="edrow">
+    <label class="orow inline"><span>Colore di sfondo</span><input id="edColor" type="color" value="#3a3a3a"></label>
+    <label class="orow inline"><span>Immagine a tutto riquadro</span><input class="sw" id="edFit" type="checkbox"></label>
+  </div>
+  <div class="edactions">
+    <button class="chip danger" id="edDelete">Elimina app</button>
+    <button class="primary" id="edSave">Salva</button>
+  </div>
+</section>
 
 <!-- Tastiera -->
 <section class="sheet" id="sheetKbd" aria-label="Tastiera">
@@ -151,7 +237,7 @@
           <li>Torna indietro: ora c'è <b>Opzioni sviluppatore</b>. Aprila.</li>
           <li>Attiva <b>Debug ADB</b>.</li>
         </ol>
-        <p class="note">Il debug ADB resta attivo anche dopo i riavvii della TV.</p>
+        <p class="note">Dopo un aggiornamento del sistema della Fire TV il debug ADB può tornare spento: controllalo.</p>
       </section>
 
       <section class="step" data-step="3">
@@ -167,7 +253,7 @@
         <h2>Controlla lo stato</h2>
         <div class="badge" id="wzBadge">...</div>
         <p id="wzHint"></p>
-        <p class="note" id="wzOut"></p>
+        <p class="note out" id="wzOut"></p>
         <button class="primary wide" id="wzRetry">Invia di nuovo la richiesta</button>
         <button class="primary wide" id="wzDone">Usa il telecomando</button>
       </section>
