@@ -19,7 +19,7 @@ import threading
 import time
 import unicodedata
 
-from flask import Flask, abort, jsonify, request, send_file, send_from_directory
+from flask import Flask, Response, abort, jsonify, request, send_file, send_from_directory
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 ADB = os.environ.get("ADB_BIN", "adb")
@@ -29,9 +29,12 @@ SETTINGS_FILE = os.path.join(CONFIG_DIR, "settings.json")
 ICONS_DIR = os.path.join(CONFIG_DIR, "icons")
 FAST_PORT_BASE = int(os.environ.get("FAST_PORT_BASE", "15000"))
 HIDE_IDS = {"tools", "keyboard", "numpad", "media", "volume", "sleep", "apps"}
+APK_DIR = os.environ.get("APK_TMP", "/tmp/apk-upload")
+MAX_APK = int(os.environ.get("MAX_APK_MB", "600")) * 1024 * 1024
 
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 app = Flask(__name__, static_folder=os.path.join(BASE, "static"), static_url_path="/static")
+app.config["MAX_CONTENT_LENGTH"] = MAX_APK + 1024 * 1024
 
 KEYS = {
     "UP": 19, "DOWN": 20, "LEFT": 21, "RIGHT": 22, "OK": 23,
@@ -93,6 +96,8 @@ class TV:
         self.q = queue.Queue(maxsize=128)
         self.proc = None
         self.last_try = 0.0
+        self.install = {"state": "idle"}   # idle / uploading / installing / done / error
+        self._shot_lock = threading.Lock()
         self._sh_lock = threading.Lock()
         self._prep_lock = threading.Lock()
         self._connect_lock = threading.Lock()
@@ -299,6 +304,11 @@ def refresh_states():
 
 
 def _boot():
+    try:  # file APK rimasti da un riavvio interrotto
+        for fn in os.listdir(APK_DIR):
+            os.remove(os.path.join(APK_DIR, fn))
+    except OSError:
+        pass
     adb("start-server", timeout=20)
     refresh_states()
     for tv in TVS.values():
@@ -548,6 +558,121 @@ def api_icon_get(aid):
     if not p:
         abort(404)
     return send_file(p, max_age=86400)
+
+
+# --- screenshot e installazione APK ----------------------------------------------------
+INSTALL_ERRORS = {
+    "INSTALL_FAILED_INSUFFICIENT_STORAGE": "Spazio insufficiente sulla TV",
+    "INSTALL_FAILED_UPDATE_INCOMPATIBLE": "Sulla TV c'è già questa app firmata in modo diverso: disinstallala prima",
+    "INSTALL_FAILED_VERSION_DOWNGRADE": "Sulla TV c'è già una versione più recente",
+    "INSTALL_FAILED_NO_MATCHING_ABIS": "L'APK non è compatibile con il processore della TV",
+    "INSTALL_FAILED_OLDER_SDK": "L'APK richiede una versione di Android più recente di quella della TV",
+    "INSTALL_FAILED_INVALID_APK": "File APK non valido",
+    "INSTALL_PARSE_FAILED_NOT_APK": "Il file non è un APK valido",
+    "INSTALL_PARSE_FAILED_NO_CERTIFICATES": "APK non firmato",
+    "INSTALL_FAILED_USER_RESTRICTED": "Installazione bloccata dalla TV",
+}
+
+
+def third_party_packages(tv):
+    out = adb("-s", tv.serial, "shell", "pm list packages -3", timeout=12)
+    return {l.split(":", 1)[1].strip() for l in out.splitlines() if l.startswith("package:")}
+
+
+def run_install(tv, path):
+    try:
+        before = third_party_packages(tv)
+        tv.install = {"state": "installing"}
+        out = adb("-s", tv.serial, "install", "-r", "-t", path, timeout=420)
+        if "Success" in out:
+            new = sorted(third_party_packages(tv) - before)
+            tv.install = {"state": "done", "package": new[0] if new else ""}
+        else:
+            m = re.search(r"INSTALL_[A-Z_]+", out)
+            msg = INSTALL_ERRORS.get(m.group(0)) if m else None
+            if not msg:
+                msg = "Timeout: l'installazione ha impiegato troppo" if out == "timeout" else (
+                    (out.splitlines() or ["Installazione non riuscita"])[-1][:160])
+            tv.install = {"state": "error", "message": msg}
+    except Exception:  # un thread non deve morire in silenzio
+        tv.install = {"state": "error", "message": "Installazione non riuscita"}
+    finally:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+
+
+@app.get("/api/tv/<tid>/screenshot")
+def api_screenshot(tid):
+    tv = get_tv(tid)
+    if tv.state != "device":
+        return jsonify(ok=False, state=tv.state), 409
+    if not tv._shot_lock.acquire(timeout=10):
+        return jsonify(ok=False, error="Screenshot già in corso"), 429
+    try:
+        p = subprocess.run([ADB, "-s", tv.serial, "exec-out", "screencap", "-p"],
+                           capture_output=True, timeout=15)
+        data = p.stdout
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        data = b""
+    finally:
+        tv._shot_lock.release()
+    if not data.startswith(b"\x89PNG"):
+        return jsonify(ok=False, error="Screenshot non riuscito"), 500
+    resp = Response(data, mimetype="image/png")
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.post("/api/tv/<tid>/install")
+def api_install(tid):
+    tv = get_tv(tid)
+    if tv.state != "device":
+        return jsonify(ok=False, state=tv.state), 409
+    if tv.install.get("state") in ("uploading", "installing"):
+        return jsonify(ok=False, error="Un'installazione è già in corso"), 409
+    expected = request.content_length or 0
+    if expected <= 0:
+        return jsonify(ok=False, error="File vuoto"), 400
+    if expected > MAX_APK:
+        return jsonify(ok=False, error=f"File troppo grande (massimo {MAX_APK // 1048576} MB)"), 413
+    tv.install = {"state": "uploading"}
+    path = os.path.join(APK_DIR, f"{tv.id}-{int(time.time())}.apk")
+    size = 0
+    try:
+        os.makedirs(APK_DIR, exist_ok=True)
+        with open(path, "wb") as f:
+            while True:
+                chunk = request.stream.read(1 << 20)
+                if not chunk:
+                    break
+                if size == 0 and not chunk.startswith(b"PK"):
+                    raise ValueError("Il file non è un APK")
+                size += len(chunk)
+                f.write(chunk)
+        if size != expected:
+            raise ValueError("Caricamento interrotto")
+    except ValueError as e:
+        tv.install = {"state": "error", "message": str(e)}
+    except OSError:
+        tv.install = {"state": "error", "message": "Spazio insufficiente sul server per caricare il file"}
+    except Exception:
+        tv.install = {"state": "error", "message": "Caricamento non riuscito"}
+    if tv.install["state"] == "error":
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+        return jsonify(ok=False, error=tv.install["message"]), 400
+    tv.install = {"state": "installing"}
+    threading.Thread(target=run_install, args=(tv, path), daemon=True).start()
+    return jsonify(ok=True), 202
+
+
+@app.get("/api/tv/<tid>/install")
+def api_install_status(tid):
+    return jsonify(ok=True, **get_tv(tid).install)
 
 
 @app.get("/")

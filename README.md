@@ -21,3 +21,8 @@ Copia `app/apps.default.json` in `/DATA/AppData/firetv-remote/config/apps.json` 
 2. A ogni push, `.github/workflows/docker.yml` costruisce l'immagine (amd64 e arm64) e la pubblica su `ghcr.io/<utente>/<repo>`.
 3. Dopo la prima build, su GitHub apri Packages > il pacchetto > Package settings > Change visibility > Public, così ZimaOS può scaricarla senza login.
 4. In `docker-compose.zimaos.yml` sostituisci `TUO_UTENTE/NOME_REPO` (minuscolo) e importalo in ZimaOS: App Store > Installa un'app personalizzata > Importa.
+
+## Funzioni extra (menu «Altro»)
+- **Installa APK sulla TV**: scegli un `.apk` dal telefono, viene caricato sul contenitore e installato con `adb install`. Al termine puoi aggiungere l'app alla barra con un tocco. Limite di dimensione: variabile `MAX_APK_MB` (default 600). Solo APK singoli, non `.xapk`/`.apkm`.
+- **Schermo della TV**: `adb screencap`, con tasto Aggiorna, modalità Live e Salva. I contenuti protetti da DRM (Netflix, Prime Video) possono risultare neri.
+- **Dettatura**: nella tastiera tocca «Dettatura», poi il microfono della tastiera del telefono. Dopo una pausa di circa un secondo il testo viene inviato alla TV. Gli accenti diventano lettere semplici (limite di `adb input text`).

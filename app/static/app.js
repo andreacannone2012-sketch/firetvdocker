@@ -32,6 +32,8 @@
   let haptic = store.get('haptic') !== '0';
   const asleep = {};
   let wzStep = 1;
+  let dictOn = false, dictT = 0, dictComposing = false;
+  let shotLive = false, shotBusy = false, shotUrl = null;
 
   const curTv = () => cfg.tvs.find(t => t.id === current) || null;
   const curState = () => (status[current] || {}).state || 'disconnected';
@@ -160,6 +162,8 @@
     if (a === 'reconnect') reconnectNow();
     else if (a === 'help') openWizard(1);
     else if (a === 'options') openOptions();
+    else if (a === 'apk') openApk();
+    else if (a === 'shot') openShot();
     else if (a === 'apps') { renderManage(); openSheet('#sheetApps'); }
     else if (a === 'sleep') { asleep[current] = true; renderHeader(); sendKey('SLEEP'); }
     else if (a === 'wake') { asleep[current] = false; renderHeader(); sendKey('WAKEUP'); }
@@ -242,10 +246,10 @@
   $('#addApp').addEventListener('click', () => openEdit(null));
 
   let ed = null, delArm = 0;
-  function openEdit(id) {
+  function openEdit(id, preset = {}) {
     const a = cfg.apps.find(x => x.id === id);
     ed = a ? { ...a, isNew: false } : {
-      id: 'app-' + Math.random().toString(36).slice(2, 8), name: '', package: '', color: '#3a3a3a', fit: 'contain', isNew: true,
+      id: 'app-' + Math.random().toString(36).slice(2, 8), name: preset.name || '', package: preset.package || '', color: '#3a3a3a', fit: 'contain', isNew: true,
     };
     ed.blob = null; ed.removeIcon = false;
     $('#edTitle').textContent = ed.isNew ? 'Nuova app' : ed.name;
@@ -336,6 +340,7 @@
 
   // ---------- fogli ----------
   function closeSheets() {
+    setShotLive(false); setDict(false);
     $$('.sheet').forEach(s => s.classList.remove('open'));
     $('#tray').classList.remove('open');
     $('#backdrop').classList.remove('show');
@@ -360,6 +365,135 @@
   }
   $('#sendTxt').addEventListener('click', sendText);
   $('#txt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendText(); } });
+
+  // ---------- dettatura ----------
+  const DICT_HINT = 'Tocca il microfono della tastiera del telefono e parla: appena smetti, il testo parte da solo verso la TV.';
+  function setDict(on) {
+    dictOn = on; clearTimeout(dictT);
+    $('#dictBtn').classList.toggle('on', on);
+    $('#dictBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('#dictNote').classList.toggle('hidden', !on);
+    if (on) $('#dictNote').textContent = DICT_HINT;
+    $('#txt').placeholder = on ? 'Parla col microfono...' : 'Testo da inviare';
+  }
+  async function flushDict() {
+    const el = $('#txt'), v = el.value;
+    if (!dictOn || !v.trim()) return;
+    if (dictComposing) { dictT = setTimeout(flushDict, 500); return; }
+    const r = await fire('text', { text: v });
+    if (r && r.ok) { if (el.value === v) el.value = ''; else el.value = el.value.slice(v.length); $('#dictNote').textContent = 'Inviato: ' + v.slice(0, 60); }
+  }
+  $('#dictBtn').addEventListener('click', () => { buzz(); setDict(!dictOn); $('#txt').focus(); });
+  $('#txt').addEventListener('compositionstart', () => { dictComposing = true; });
+  $('#txt').addEventListener('compositionend', () => { dictComposing = false; });
+  $('#txt').addEventListener('input', () => {
+    if (!dictOn) return;
+    clearTimeout(dictT); dictT = setTimeout(flushDict, 1200);
+  });
+
+  // ---------- schermo della TV ----------
+  function setShotLive(on) {
+    shotLive = on;
+    const b = $('#shotLiveBtn'); if (b) b.classList.toggle('on', on);
+  }
+  async function shoot() {
+    if (shotBusy) return;
+    shotBusy = true;
+    const msg = $('#shotMsg'), img = $('#shotImg');
+    try {
+      const r = await fetch(`/api/tv/${current}/screenshot?t=${Date.now()}`);
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        throw new Error(j.state && j.state !== 'device' ? 'TV non connessa' : (j.error || 'Screenshot non riuscito'));
+      }
+      const url = URL.createObjectURL(await r.blob());
+      if (shotUrl) URL.revokeObjectURL(shotUrl);
+      shotUrl = url; img.src = url; img.hidden = false; msg.hidden = true;
+      const s = $('#shotSave'); s.href = url; s.classList.remove('hidden');
+      s.download = `schermo-${((curTv() || {}).name || 'tv').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '')}.png`;
+    } catch (e) {
+      setShotLive(false);
+      if (img.hidden) { msg.hidden = false; msg.textContent = e.message || 'Server non raggiungibile'; }
+      else toast(e.message || 'Server non raggiungibile');
+    } finally {
+      shotBusy = false;
+      if (shotLive && $('#sheetShot').classList.contains('open')) setTimeout(shoot, 400);
+    }
+  }
+  function openShot() {
+    const t = curTv(); if (!t) { toast('Nessuna Fire TV configurata'); return; }
+    $('#shotTv').textContent = t.name;
+    $('#shotImg').hidden = true; $('#shotMsg').hidden = false; $('#shotMsg').textContent = 'Cattura in corso...';
+    $('#shotSave').classList.add('hidden');
+    openSheet('#sheetShot'); shoot();
+  }
+  $('#shotRefresh').addEventListener('click', () => { buzz(); shoot(); });
+  $('#shotLiveBtn').addEventListener('click', () => { buzz(); setShotLive(!shotLive); if (shotLive) shoot(); });
+
+  // ---------- installazione APK ----------
+  let apkMeta = { name: '', pkg: '' }, apkBusy = false;
+  function apkShow(msg, { pct, busy, err } = {}) {
+    $('#apkBox').classList.remove('hidden');
+    $('#apkMsg').textContent = msg;
+    const bar = $('.bar', $('#apkBox'));
+    bar.classList.toggle('busy', !!busy); bar.classList.toggle('err', !!err);
+    $('#apkBar').style.width = (pct == null ? (err ? 100 : 0) : pct) + '%';
+  }
+  function openApk() {
+    const t = curTv(); if (!t) { toast('Nessuna Fire TV configurata'); return; }
+    $('#apkTv').textContent = t.name;
+    if (!apkBusy) { $('#apkBox').classList.add('hidden'); $('#apkAdd').classList.add('hidden'); }
+    openSheet('#sheetApk');
+  }
+  function uploadApk(url, file, onProgress) {
+    return new Promise(resolve => {
+      const x = new XMLHttpRequest();
+      x.open('POST', url);
+      x.setRequestHeader('Content-Type', 'application/vnd.android.package-archive');
+      x.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+      x.onload = () => { let r = {}; try { r = JSON.parse(x.responseText); } catch { /* risposta non JSON */ } r._status = x.status; resolve(r); };
+      x.onerror = () => resolve({ ok: false, error: 'Server non raggiungibile', _status: 0 });
+      x.send(file);
+    });
+  }
+  async function installApk(file) {
+    if (apkBusy) return;
+    const tvId = current, tvName = (curTv() || {}).name || 'TV';
+    if (curState() !== 'device') { toast('Connetti prima la TV'); return; }
+    apkBusy = true; $('#apkPick').disabled = true; $('#apkAdd').classList.add('hidden');
+    $('#apkName').textContent = `${file.name} · ${(file.size / 1048576).toFixed(1)} MB`;
+    apkMeta = { name: file.name.replace(/\.apk$/i, '').replace(/[-_.]+/g, ' ').trim().slice(0, 24), pkg: '' };
+    apkShow('Caricamento: 0%', { pct: 0 });
+    try {
+      const r = await uploadApk(`/api/tv/${tvId}/install`, file, f => apkShow(`Caricamento: ${Math.round(f * 100)}%`, { pct: f * 100 }));
+      if (r.ok === false || (r._status && r._status >= 400)) {
+        apkShow(r.state && r.state !== 'device' ? 'TV non connessa' : (r.error || 'Caricamento non riuscito'), { err: true }); return;
+      }
+      apkShow(`Installazione su ${tvName}... può richiedere un minuto`, { busy: true });
+      for (let i = 0; i < 400; i++) {
+        await new Promise(res => setTimeout(res, 1000));
+        const s = await api(`/api/tv/${tvId}/install`);
+        if (s.state === 'done') {
+          apkMeta.pkg = s.package || '';
+          apkShow(s.package ? `Installata: ${s.package}` : 'Installata (era già presente: aggiornata)', { pct: 100 });
+          buzz(); toast('App installata');
+          if (s.package && !cfg.apps.some(a => a.package === s.package)) $('#apkAdd').classList.remove('hidden');
+          return;
+        }
+        if (s.state === 'error') { apkShow(s.message || 'Installazione non riuscita', { err: true }); return; }
+        if (s._status !== 200) { apkShow('Server non raggiungibile', { err: true }); return; }
+      }
+      apkShow('Timeout: controlla la TV', { err: true });
+    } finally { apkBusy = false; $('#apkPick').disabled = false; }
+  }
+  $('#apkPick').addEventListener('click', () => $('#apkFile').click());
+  $('#apkFile').addEventListener('change', e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    if (!/\.apk$/i.test(f.name)) { toast('Scegli un file .apk'); return; }
+    installApk(f);
+  });
+  $('#apkAdd').addEventListener('click', () => { renderManage(); openEdit(null, { name: apkMeta.name, package: apkMeta.pkg }); });
 
   // ---------- guida ----------
   function goStep(n) {

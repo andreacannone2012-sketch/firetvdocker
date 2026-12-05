@@ -48,6 +48,8 @@
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
 </svg>
 
 <main class="app" id="app">
@@ -138,6 +140,8 @@
   <div class="menulist">
     <button class="mrow" data-act="reconnect"><svg class="ic"><use href="#i-refresh"/></svg>Riconnetti la TV</button>
     <button class="mrow" data-act="apps"><svg class="ic"><use href="#i-grid"/></svg>Gestisci le app</button>
+    <button class="mrow" data-act="apk"><svg class="ic"><use href="#i-download"/></svg>Installa APK sulla TV</button>
+    <button class="mrow" data-act="shot"><svg class="ic"><use href="#i-camera"/></svg>Schermo della TV</button>
     <button class="mrow" data-act="options"><svg class="ic"><use href="#i-sliders"/></svg>Opzioni del telecomando</button>
     <button class="mrow" data-act="sleep"><svg class="ic"><use href="#i-moon"/></svg>Metti in standby</button>
     <button class="mrow" data-act="wake"><svg class="ic"><use href="#i-sun"/></svg>Riattiva la TV</button>
@@ -201,6 +205,35 @@
   </div>
 </section>
 
+<!-- Installa APK -->
+<section class="sheet" id="sheetApk" aria-label="Installa APK">
+  <div class="sheet-head"><strong>Installa APK</strong>
+    <button class="rbtn" data-close aria-label="Chiudi"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <p class="note first">Il file viene caricato dal telefono e installato su <b id="apkTv"></b>.</p>
+  <button class="primary wide" id="apkPick"><svg class="ic"><use href="#i-download"/></svg>Scegli un file APK</button>
+  <input type="file" id="apkFile" accept=".apk,application/vnd.android.package-archive" hidden>
+  <div class="apkbox hidden" id="apkBox">
+    <div class="apkname" id="apkName"></div>
+    <div class="bar"><i id="apkBar"></i></div>
+    <p class="note" id="apkMsg"></p>
+    <button class="primary wide hidden" id="apkAdd"><svg class="ic"><use href="#i-plus"/></svg>Aggiungi alle app</button>
+  </div>
+  <p class="note">Funzionano i file .apk singoli (non .xapk o .apkm). Le app senza versione per TV possono non comparire nella Home della Fire TV: aggiungile alla barra delle app per aprirle da qui.</p>
+</section>
+
+<!-- Schermo della TV -->
+<section class="sheet" id="sheetShot" aria-label="Schermo della TV">
+  <div class="sheet-head"><strong>Schermo · <span id="shotTv"></span></strong>
+    <button class="rbtn" data-close aria-label="Chiudi"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="shot"><img id="shotImg" alt="Schermo della TV" hidden><span id="shotMsg">Cattura in corso...</span></div>
+  <div class="kbd-actions">
+    <button class="chip" id="shotRefresh"><svg class="ic"><use href="#i-refresh"/></svg>Aggiorna</button>
+    <button class="chip" id="shotLiveBtn">Live</button>
+    <a class="chip hidden" id="shotSave" download="schermo-tv.png"><svg class="ic"><use href="#i-download"/></svg>Salva</a>
+  </div>
+  <p class="note">I contenuti protetti (Netflix, Prime Video...) possono comparire neri: è una protezione della TV.</p>
+</section>
+
 <!-- Tastiera -->
 <section class="sheet" id="sheetKbd" aria-label="Tastiera">
   <div class="sheet-head"><strong>Scrivi sulla TV</strong>
@@ -209,6 +242,10 @@
     <input id="txt" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Testo da inviare">
     <button class="primary" id="sendTxt">Invia</button>
   </div>
+  <div class="kbd-actions">
+    <button class="chip" id="dictBtn" aria-pressed="false"><svg class="ic"><use href="#i-mic"/></svg>Dettatura</button>
+  </div>
+  <p class="note first hidden" id="dictNote">Tocca il microfono della tastiera del telefono e parla: appena smetti, il testo parte da solo verso la TV.</p>
   <div class="kbd-actions">
     <button class="chip" data-key="ENTER">Invio / Cerca</button>
     <button class="chip" data-key="DEL" data-repeat><svg class="ic"><use href="#i-bksp"/></svg>Cancella</button>
