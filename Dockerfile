@@ -12,4 +12,4 @@ COPY app/ .
 ENV PORT=8099 PYTHONUNBUFFERED=1
 
 # Un solo worker: lo stato ADB vive in memoria. I thread gestiscono le richieste in parallelo.
-CMD ["sh", "-c", "adb start-server && exec gunicorn -b 0.0.0.0:${PORT} -w 1 --threads 8 --access-logfile /dev/null main:app"]
+CMD ["sh", "-c", "adb start-server && exec gunicorn -b 0.0.0.0:${PORT} -w 1 --threads 8 --keep-alive 30 --access-logfile /dev/null main:app"]
