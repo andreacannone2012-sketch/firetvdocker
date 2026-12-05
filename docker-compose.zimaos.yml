@@ -1,0 +1,32 @@
+# Versione per ZimaOS: usa l'immagine già pubblicata da GitHub Actions (nessuna build sul NAS).
+# Sostituisci TUO_UTENTE/NOME_REPO con il percorso del repository GitHub, tutto in minuscolo.
+name: firetv-remote
+
+x-casaos:
+  architectures: [amd64, arm64]
+  main: firetv-remote
+  title:
+    it_it: Telecomando Fire TV
+  description:
+    it_it: Controlla le Fire TV di casa dal browser, via ADB.
+  category: Utilities
+  port_map: "8099"
+
+services:
+  firetv-remote:
+    image: ghcr.io/TUO_UTENTE/NOME_REPO:latest
+    pull_policy: always
+    container_name: firetv-remote
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: Europe/Rome
+      PORT: "8099"
+      TV1_NAME: "Salotto"
+      TV1_IP: "192.168.1.250"
+      TV2_NAME: "Camera"
+      TV2_IP: "192.168.1.251"
+    volumes:
+      # Chiavi RSA di ADB: tienile, altrimenti la TV richiede l'autorizzazione a ogni riavvio
+      - /DATA/AppData/firetv-remote/android:/root/.android
+      - /DATA/AppData/firetv-remote/config:/config

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Telecomando Fire TV</title>
+<meta name="theme-color" content="#1a1a1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fire TV">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<link rel="icon" href="/static/icon-192.png">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path style="stroke-width:3.2" d="M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="4 4 13 12 4 20" fill="currentColor"/><path d="M17 5v14M21 5v14"/></symbol>
+  <symbol id="i-rew" viewBox="0 0 24 24"><polygon points="11 19 2 12 11 5" fill="currentColor"/><polygon points="22 19 13 12 22 5" fill="currentColor"/></symbol>
+  <symbol id="i-ff" viewBox="0 0 24 24"><polygon points="13 19 22 12 13 5" fill="currentColor"/><polygon points="2 19 11 12 2 5" fill="currentColor"/></symbol>
+  <symbol id="i-vdown" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></symbol>
+  <symbol id="i-vup" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19" fill="currentColor"/><path d="m23 9-6 6M17 9l6 6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2M12 20.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1.5 12h2M20.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="i-bksp" viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="m18 9-6 6M12 9l6 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+
+<main class="app">
+  <header class="top">
+    <select id="tvSelect" aria-label="Fire TV da controllare"></select>
+    <div class="status" id="status" title="Stato connessione ADB">
+      <span class="dot" id="dot"></span><span id="stLabel">...</span>
+    </div>
+    <button class="rbtn" id="reconnect" aria-label="Riconnetti"><svg class="ic"><use href="#i-refresh"/></svg></button>
+    <button class="rbtn" id="helpBtn" aria-label="Guida alla connessione"><svg class="ic"><use href="#i-help"/></svg></button>
+  </header>
+
+  <section class="remote">
+    <div class="row-tools">
+      <button class="btn" data-key="MENU" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <button class="btn" data-key="SETTINGS" aria-label="Impostazioni"><svg class="ic"><use href="#i-gear"/></svg></button>
+    </div>
+
+    <div class="dpad">
+      <svg class="pad" viewBox="0 0 200 200" aria-label="D-Pad">
+        <path class="sector" data-key="UP" data-repeat d="M29.29 29.29A100 100 0 0 1 170.71 29.29L126.87 73.13A38 38 0 0 0 73.13 73.13Z"/>
+        <path class="sector" data-key="RIGHT" data-repeat d="M170.71 29.29A100 100 0 0 1 170.71 170.71L126.87 126.87A38 38 0 0 0 126.87 73.13Z"/>
+        <path class="sector" data-key="DOWN" data-repeat d="M170.71 170.71A100 100 0 0 1 29.29 170.71L73.13 126.87A38 38 0 0 0 126.87 126.87Z"/>
+        <path class="sector" data-key="LEFT" data-repeat d="M29.29 170.71A100 100 0 0 1 29.29 29.29L73.13 73.13A38 38 0 0 0 73.13 126.87Z"/>
+        <circle class="sector center" data-key="OK" cx="100" cy="100" r="33"/>
+        <polyline class="chev" points="90,36 100,27 110,36"/>
+        <polyline class="chev" points="164,90 173,100 164,110"/>
+        <polyline class="chev" points="90,164 100,173 110,164"/>
+        <polyline class="chev" points="36,90 27,100 36,110"/>
+        <text x="100" y="106" class="oktxt" text-anchor="middle">OK</text>
+      </svg>
+      <button class="corner tl" id="kbdBtn" aria-label="Tastiera"><svg class="ic"><use href="#i-kbd"/></svg></button>
+      <button class="corner tr" id="padBtn" aria-label="Tastierino numerico"><svg class="ic"><use href="#i-pad"/></svg></button>
+      <button class="corner bl" data-key="BACK" aria-label="Indietro"><svg class="ic"><use href="#i-back"/></svg></button>
+      <button class="corner br home" data-key="HOME" aria-label="Home"><svg class="ic"><use href="#i-home"/></svg></button>
+    </div>
+
+    <div class="media">
+      <button class="btn" data-key="REWIND" aria-label="Riavvolgi"><svg class="ic"><use href="#i-rew"/></svg></button>
+      <button class="btn big" data-key="PLAY_PAUSE" aria-label="Play e pausa"><svg class="ic"><use href="#i-play"/></svg></button>
+      <button class="btn" data-key="FORWARD" aria-label="Avanti veloce"><svg class="ic"><use href="#i-ff"/></svg></button>
+    </div>
+
+    <div class="vol">
+      <button class="btn sm" data-key="SLEEP" aria-label="Standby"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <button class="btn sm" data-key="VOL_DOWN" data-repeat aria-label="Volume giù"><svg class="ic"><use href="#i-vdown"/></svg></button>
+      <button class="btn sm" data-key="MUTE" aria-label="Muto"><svg class="ic"><use href="#i-mute"/></svg></button>
+      <button class="btn sm" data-key="VOL_UP" data-repeat aria-label="Volume su"><svg class="ic"><use href="#i-vup"/></svg></button>
+      <button class="btn sm" data-key="WAKEUP" aria-label="Riattiva"><svg class="ic"><use href="#i-sun"/></svg></button>
+    </div>
+  </section>
+
+  <nav class="apps" id="apps" aria-label="App"></nav>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="backdrop" id="backdrop"></div>
+
+<!-- Tastiera -->
+<section class="sheet" id="sheetKbd" aria-label="Tastiera">
+  <div class="sheet-head"><strong>Scrivi sulla TV</strong>
+    <button class="rbtn" data-close aria-label="Chiudi"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="kbd-row">
+    <input id="txt" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Testo da inviare">
+    <button class="primary" id="sendTxt">Invia</button>
+  </div>
+  <div class="kbd-actions">
+    <button class="chip" data-key="ENTER">Invio / Cerca</button>
+    <button class="chip" data-key="DEL" data-repeat><svg class="ic"><use href="#i-bksp"/></svg>Cancella</button>
+  </div>
+  <p class="note">Gli accenti diventano lettere semplici (è diventa e). Emoji e simboli speciali non sono supportati da ADB.</p>
+</section>
+
+<!-- Tastierino -->
+<section class="sheet" id="sheetPad" aria-label="Tastierino numerico">
+  <div class="sheet-head"><strong>Tastierino numerico</strong>
+    <button class="rbtn" data-close aria-label="Chiudi"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="numgrid">
+    <button class="num" data-key="NUM_1">1</button><button class="num" data-key="NUM_2">2</button><button class="num" data-key="NUM_3">3</button>
+    <button class="num" data-key="NUM_4">4</button><button class="num" data-key="NUM_5">5</button><button class="num" data-key="NUM_6">6</button>
+    <button class="num" data-key="NUM_7">7</button><button class="num" data-key="NUM_8">8</button><button class="num" data-key="NUM_9">9</button>
+    <button class="num" data-key="DEL" data-repeat aria-label="Cancella"><svg class="ic"><use href="#i-bksp"/></svg></button>
+    <button class="num" data-key="NUM_0">0</button>
+    <button class="num ok" data-key="OK">OK</button>
+  </div>
+</section>
+
+<!-- Guida -->
+<div class="modal" id="wizard" role="dialog" aria-modal="true" aria-labelledby="wzTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="dots" id="wzDots"></div>
+      <button class="rbtn" id="wzClose" aria-label="Chiudi la guida"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+
+    <div class="modal-body">
+      <section class="step" data-step="1">
+        <h2 id="wzTitle">Imposta un IP fisso</h2>
+        <p>Il telecomando trova la Fire TV tramite il suo indirizzo IP, che non deve cambiare.</p>
+        <ol>
+          <li>Sulla Fire TV apri <b>Impostazioni > La mia Fire TV > Informazioni > Rete</b>.</li>
+          <li>Annota l'<b>indirizzo IP</b> e l'<b>indirizzo MAC</b>.</li>
+          <li>Nel router crea una prenotazione DHCP (o IP statico) per quel MAC.</li>
+          <li>Scrivi l'IP in <code>TV1_IP</code> e <code>TV2_IP</code> nel docker-compose e riavvia il contenitore.</li>
+        </ol>
+      </section>
+
+      <section class="step" data-step="2">
+        <h2>Attiva il debug ADB</h2>
+        <ol>
+          <li>Apri <b>Impostazioni > La mia Fire TV > Informazioni</b>.</li>
+          <li>Seleziona <b>Nome dispositivo</b> e premi OK <b>7 volte</b>, finché compare «Ora sei uno sviluppatore».</li>
+          <li>Torna indietro: ora c'è <b>Opzioni sviluppatore</b>. Aprila.</li>
+          <li>Attiva <b>Debug ADB</b>.</li>
+        </ol>
+        <p class="note">Il debug ADB resta attivo anche dopo i riavvii della TV.</p>
+      </section>
+
+      <section class="step" data-step="3">
+        <h2>Invia la richiesta di connessione</h2>
+        <label class="lbl" for="wzTv">Fire TV</label>
+        <select id="wzTv"></select>
+        <button class="primary wide" id="wzConnect">Invia richiesta di connessione ora</button>
+        <p>Poi guarda lo schermo della TV: compare «Consentire il debug USB?». Spunta <b>Consenti sempre da questo computer</b> e premi <b>OK</b>.</p>
+        <p class="note">Con «Consenti sempre» la TV memorizza la chiave e non lo chiede più, anche dopo i riavvii.</p>
+      </section>
+
+      <section class="step" data-step="4">
+        <h2>Controlla lo stato</h2>
+        <div class="badge" id="wzBadge">...</div>
+        <p id="wzHint"></p>
+        <p class="note" id="wzOut"></p>
+        <button class="primary wide" id="wzRetry">Invia di nuovo la richiesta</button>
+        <button class="primary wide" id="wzDone">Usa il telecomando</button>
+      </section>
+    </div>
+
+    <div class="modal-foot">
+      <button class="chip" id="wzPrev">Indietro</button>
+      <button class="chip next" id="wzNext">Avanti</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

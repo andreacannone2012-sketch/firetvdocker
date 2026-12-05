@@ -1,0 +1,10 @@
+[
+  {"id": "prime",    "name": "Prime Video",  "package": "com.amazon.firebat",        "color": "#00a8e1", "label": "P"},
+  {"id": "youtube",  "name": "YouTube",      "package": "com.amazon.firetv.youtube", "color": "#ff0000", "label": "▶"},
+  {"id": "netflix",  "name": "Netflix",      "package": "com.netflix.ninja",         "color": "#e50914", "label": "N"},
+  {"id": "disney",   "name": "Disney+",      "package": "com.disney.disneyplus",     "color": "#113ccf", "label": "D+"},
+  {"id": "plex",     "name": "Plex",         "package": "com.plexapp.android",       "color": "#e5a00d", "label": "Px"},
+  {"id": "kodi",     "name": "Kodi",         "package": "org.xbmc.kodi",             "color": "#17b2e7", "label": "K"},
+  {"id": "appstore", "name": "Appstore",     "package": "com.amazon.venezia",        "color": "#ff9900", "label": "A"},
+  {"id": "music",    "name": "Amazon Music", "package": "com.amazon.music.tv",       "color": "#25a8b0", "label": "♪"}
+]
